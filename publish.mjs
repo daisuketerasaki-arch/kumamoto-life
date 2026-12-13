@@ -4,7 +4,7 @@ for(const r of rows){
 if(r[14]!=='確認済')continue;
 if(![0,1,2,3,4,5,7,8,9,12,13,16].every(i=>r[i])||!/^([pec])\d+$/.test(r[0])||!['お出かけ・遊び','イベント','友達・仲間'].includes(r[2])||r[17]!=='自作アイコン')throw Error('項目 '+r[0]);
 for(const key of [r[0],(r[1]+r[4]+(r[10]||'')).normalize('NFKC').replace(/\s/g,'').toLowerCase()]){if(seen.has(key))throw Error('重複');seen.add(key)}
-for(const x of [r[9],r[15]].filter(Boolean))if(!/^https:\/\/(kumamoto-guide\.jp|www\.(city\.kumamoto\.jp|kumamoto-jo-hall\.jp|suizenji\.or\.jp))\//.test(x))throw Error('根拠');
+for(const x of [r[9],r[15]].filter(Boolean))if(!/^https:\/\/(kumamoto-guide\.jp|www\.(city\.kumamoto\.jp|kumamoto-jo-hall\.jp|camk\.jp|suizenji\.or\.jp))\//.test(x))throw Error('根拠');
 if(r[2]==='イベント'&&(!r[10]||!r[11]||r[11]<r[10]))throw Error('開催期間');
 for(const d of r.slice(10,14).filter(Boolean))if(new Date(d).toISOString().slice(0,10)!==d)throw Error('日付');
 out.push([...r.slice(0,14),r[15]])}
