@@ -1,0 +1,42 @@
+name: Portal health
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/health.yml']
+  schedule:
+    - cron: '23 21 * * *'
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Check public HTML and active listings
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json, re, time, urllib.request
+          url='https://daisuketerasaki-arch.github.io/kumamoto-life/'
+          today=dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).date().isoformat()
+          for attempt in range(3):
+              try:
+                  with urllib.request.urlopen(url,timeout=15) as response:
+                      assert response.status==200 and response.url==url
+                      html=response.read().decode()
+                  assert '熊本生活情報ポータル' in html and '条件クリア' in html
+                  rows=json.loads(re.search(r'<script id="records" type="application/json">(.*?)</script>',html,re.S)[1])
+                  assert rows and len({r[0] for r in rows})==len(rows)
+                  assert all(len(r)==15 and r[9].startswith('https://') and r[12]<=today for r in rows)
+                  active=[r for r in rows if not r[11] or r[11]>=today]
+                  assert active
+                  for category in ['お出かけ・遊び','イベント','友達・仲間']:
+                      count=sum(r[2]==category for r in active)
+                      print(category,count)
+                      if count<10: print('::warning::'+category+' が10件未満')
+                  print('OK',today,len(active))
+                  break
+              except Exception as exc:
+                  print(type(exc).__name__)
+                  if attempt==2: raise
+                  time.sleep(20)
+          PY
