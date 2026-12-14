@@ -23,7 +23,13 @@ jobs:
                   with urllib.request.urlopen(url,timeout=15) as response:
                       assert response.status==200 and response.url==url
                       html=response.read().decode()
-                  assert '熊本生活情報ポータル' in html and '条件クリア' in html
+                  assert '<title>くまポート｜熊本のお出かけ・イベント・暮らし情報</title>' in html and '条件クリア' in html
+                  assert '熊本での毎日を、もっと楽しく。' in re.sub('<[^>]+>', '', html)
+                  assert 'KUMAPORT' in html and 'application/ld+json' in html and '#07512C' in html
+                  for asset in ['horizontal.png','favicon.svg','og.png','icon.png']:
+                      assert 'brand/'+asset in html
+                      with urllib.request.urlopen(url+'brand/'+asset,timeout=8) as img:
+                          assert img.status==200 and img.read(8).startswith(b'<svg' if asset.endswith('.svg') else b'\x89PNG')
                   rows=json.loads(re.search(r'<script id="records" type="application/json">(.*?)</script>',html,re.S)[1])
                   assert rows and len({r[0] for r in rows})==len(rows)
                   assert all(len(r)==15 and r[9].startswith('https://') and r[12]<=today for r in rows)
