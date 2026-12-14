@@ -33,5 +33,10 @@ for(const r of next){
 if(ids.size)throw Error('Review removals separately: '+Array.from(ids.keys()).join(','))
 const preview=page.replace(marker,(_,old)=>_.replace(old,()=>build(rows)))
 assert.deepEqual(JSON.parse(preview.match(marker)[1]),next)
+// Reject legacy templates and changes outside the public records.
+assert.equal(preview.replace(marker,''),page.replace(marker,''))
+for(const value of ['<title>くまポート｜熊本のお出かけ・イベント・暮らし情報</title>', 'KUMAPORT', 'brand/horizontal.png','brand/og.png','brand/favicon.svg','brand/icon.png','#07512C','application/ld+json','熊本での毎日を、もっと楽しく。']){
+ assert(preview.replace(marker,'').replace(/<\/?span>/g,'').includes(value),'Missing brand element: '+value)
+}
 fs.writeFileSync(target,preview,{flag:'wx'})
 console.log('Validated',next.length)
