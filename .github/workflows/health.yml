@@ -10,7 +10,7 @@ permissions: {}
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
       - name: Check public HTML and active listings
         run: |
@@ -35,6 +35,18 @@ jobs:
                   assert all(len(r)==15 and r[9].startswith('https://') and r[12]<=today for r in rows)
                   active=[r for r in rows if not r[11] or r[11]>=today]
                   assert active
+                  wide=json.loads(re.search(r'<script id="wide" type="application/json">(.*?)</script>',html,re.S)[1])
+                  assert '九州・山口' in html and 'assets/journey.webp' in html and 'kumamoto-life:stars' in html
+                  assert len({r[0] for r in rows+wide})==len(rows)+len(wide)
+                  assert all(len(r)==15 and r[9].startswith('https://') and r[13]<=today and r[14]<=today for r in wide)
+                  assert len({r[2] for r in wide if not r[8] and '便' not in r[5]})==8
+                  assert all(any(not r[8] and month in r[4] and '車' in r[5] for r in wide) for month in '123456789ABC')
+                  events=[r for r in wide if r[8] and '便' not in r[5] and r[8][-8:]>=today.replace('-','')]
+                  if not events: print('::warning::広域催事を補充してください')
+                  for path,token in [('guide.html','旅のしおり'.encode()),('sitemap.xml',b'guide.html'),('assets/journey.webp',b'WEBP')]:
+                      with urllib.request.urlopen(url+path,timeout=8) as f:
+                          assert f.status==200 and token in f.read()
+                  print('wide',len(wide),'events',len(events))
                   for category in ['お出かけ・遊び','イベント','友達・仲間']:
                       count=sum(r[2]==category for r in active)
                       print(category,count)
