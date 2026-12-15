@@ -36,10 +36,11 @@ jobs:
                   active=[r for r in rows if not r[11] or r[11]>=today]
                   assert active
                   wide=json.loads(re.search(r'<script id="wide" type="application/json">(.*?)</script>',html,re.S)[1])
-                  assert '九州・山口' in html and 'assets/journey.webp' in html and 'kumamoto-life:stars' in html
+                  assert '九州7県' in html and 'assets/journey.webp' in html and 'kumamoto-life:stars' in html
+                  assert {r[2] for r in wide}==set('熊本県 福岡県 佐賀県 長崎県 大分県 宮崎県 鹿児島県'.split())
                   assert len({r[0] for r in rows+wide})==len(rows)+len(wide)
                   assert all(len(r)==15 and r[9].startswith('https://') and r[13]<=today and r[14]<=today for r in wide)
-                  assert len({r[2] for r in wide if not r[8] and '便' not in r[5]})==8
+                  assert len({r[2] for r in wide if not r[8] and '便' not in r[5]})==7
                   assert all(any(not r[8] and month in r[4] and '車' in r[5] for r in wide) for month in '123456789ABC')
                   events=[r for r in wide if r[8] and '便' not in r[5] and r[8][-8:]>=today.replace('-','')]
                   if not events: print('::warning::広域催事を補充してください')
@@ -58,3 +59,4 @@ jobs:
                   if attempt==2: raise
                   time.sleep(20)
           PY
+
